@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Justice Etimbuk Sunday — Web Developer</title>
+<meta name="description" content="Justice Etimbuk Sunday — Nigerian web developer building practical, real-world web applications.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & ROOT ── */
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --ink:#0b0f1a;
+  --ink2:#141929;
+  --ink3:#1e2840;
+  --gold:#c9951a;
+  --gold2:#e0a820;
+  --gold3:#f5c842;
+  --cream:#f5f0e8;
+  --cream2:#ede7d9;
+  --steel:#8a96b0;
+  --white:#ffffff;
+  --accent:#1a5fa3;
+  --accent2:#2174c4;
+}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--ink);
+  color:var(--cream);
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* ── CUSTOM CURSOR ── */
+.cursor{
+  width:10px;height:10px;
+  background:var(--gold2);
+  border-radius:50%;
+  position:fixed;top:0;left:0;
+  pointer-events:none;
+  z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:transform .1s;
+  mix-blend-mode:difference;
+}
+.cursor-ring{
+  width:36px;height:36px;
+  border:1.5px solid var(--gold2);
+  border-radius:50%;
+  position:fixed;top:0;left:0;
+  pointer-events:none;
+  z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:transform .12s ease,width .2s,height .2s,opacity .2s;
+  opacity:0.5;
+}
+
+/* ── NOISE OVERLAY ── */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:1;opacity:.6;
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:22px 60px;
+  z-index:100;
+  transition:background .3s, padding .3s;
+}
+nav.scrolled{
+  background:rgba(11,15,26,0.92);
+  backdrop-filter:blur(12px);
+  padding:14px 60px;
+  border-bottom:1px solid rgba(201,149,26,0.12);
+}
+.nav-logo{
+  font-family:'Playfair Display',serif;
+  font-size:20px;
+  font-weight:700;
+  color:var(--white);
+  letter-spacing:0.3px;
+  text-decoration:none;
+}
+.nav-logo span{color:var(--gold2);}
+.nav-links{display:flex;gap:36px;list-style:none;}
+.nav-links a{
+  font-size:13px;
+  font-weight:500;
+  color:var(--steel);
+  text-decoration:none;
+  letter-spacing:0.5px;
+  transition:color .2s;
+  position:relative;
+}
+.nav-links a::after{
+  content:'';
+  position:absolute;bottom:-3px;left:0;right:0;
+  height:1px;background:var(--gold2);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .25s;
+}
+.nav-links a:hover{color:var(--cream);}
+.nav-links a:hover::after{transform:scaleX(1);}
+.nav-cta{
+  background:var(--gold2);
+  color:var(--ink);
+  border:none;
+  padding:9px 22px;
+  border-radius:4px;
+  font-family:'DM Sans',sans-serif;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  text-decoration:none;
+  transition:background .2s,transform .15s;
+  letter-spacing:0.3px;
+}
+.nav-cta:hover{background:var(--gold3);transform:translateY(-1px);}
+
+/* ── HAMBURGER ── */
+.mob-menu-btn{display:none;background:none;border:none;color:var(--cream);font-size:22px;cursor:pointer;}
+.mob-nav{
+  display:none;
+  position:fixed;inset:0;
+  background:var(--ink2);
+  z-index:200;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:32px;
+}
+.mob-nav.open{display:flex;}
+.mob-nav a{font-family:'Playfair Display',serif;font-size:28px;color:var(--cream);text-decoration:none;transition:color .2s;}
+.mob-nav a:hover{color:var(--gold2);}
+.mob-close{position:absolute;top:24px;right:28px;background:none;border:none;color:var(--steel);font-size:26px;cursor:pointer;}
+
+/* ── HERO ── */
+#hero{
+  min-height:100vh;
+  display:flex;align-items:center;
+  padding:100px 60px 60px;
+  position:relative;
+  overflow:hidden;
+}
+.hero-bg-line{
+  position:absolute;
+  top:0;right:0;
+  width:55%;height:100%;
+  border-left:1px solid rgba(201,149,26,0.08);
+  background:linear-gradient(135deg,transparent,rgba(26,95,163,0.04) 50%,transparent);
+}
+.hero-dots{
+  position:absolute;bottom:10%;right:8%;
+  display:grid;grid-template-columns:repeat(6,1fr);gap:12px;
+  opacity:0.15;
+}
+.hero-dots span{
+  width:3px;height:3px;border-radius:50%;
+  background:var(--gold2);display:block;
+}
+.hero-content{max-width:700px;position:relative;z-index:2;}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:11px;font-weight:600;
+  letter-spacing:2.5px;text-transform:uppercase;
+  color:var(--gold2);
+  margin-bottom:28px;
+  opacity:0;animation:fadeUp .7s .1s forwards;
+}
+.hero-eyebrow::before{content:'';width:32px;height:1px;background:var(--gold2);}
+h1.hero-name{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(46px,7vw,88px);
+  font-weight:900;
+  line-height:1.0;
+  color:var(--white);
+  margin-bottom:16px;
+  opacity:0;animation:fadeUp .7s .25s forwards;
+}
+h1.hero-name em{
+  font-style:normal;
+  color:var(--gold2);
+  display:block;
+}
+.hero-title{
+  font-size:clamp(15px,2vw,20px);
+  font-weight:300;
+  color:var(--steel);
+  letter-spacing:0.3px;
+  margin-bottom:28px;
+  opacity:0;animation:fadeUp .7s .4s forwards;
+}
+.hero-desc{
+  font-size:15px;
+  line-height:1.8;
+  color:var(--steel);
+  max-width:540px;
+  margin-bottom:44px;
+  opacity:0;animation:fadeUp .7s .55s forwards;
+}
+.hero-actions{
+  display:flex;gap:16px;flex-wrap:wrap;
+  opacity:0;animation:fadeUp .7s .7s forwards;
+}
+.btn-primary{
+  background:var(--gold2);
+  color:var(--ink);
+  padding:14px 32px;
+  border-radius:4px;
+  font-size:14px;font-weight:600;
+  text-decoration:none;
+  letter-spacing:0.3px;
+  transition:all .2s;
+  display:inline-flex;align-items:center;gap:8px;
+}
+.btn-primary:hover{background:var(--gold3);transform:translateY(-2px);box-shadow:0 8px 24px rgba(201,149,26,0.25);}
+.btn-secondary{
+  border:1px solid rgba(201,149,26,0.35);
+  color:var(--cream);
+  padding:14px 32px;
+  border-radius:4px;
+  font-size:14px;font-weight:500;
+  text-decoration:none;
+  transition:all .2s;
+  display:inline-flex;align-items:center;gap:8px;
+}
+.btn-secondary:hover{border-color:var(--gold2);color:var(--gold2);}
+.hero-scroll{
+  position:absolute;bottom:36px;left:60px;
+  display:flex;align-items:center;gap:12px;
+  font-size:11px;color:var(--steel);letter-spacing:1.5px;text-transform:uppercase;
+  opacity:0;animation:fadeUp .7s 1s forwards;
+}
+.scroll-line{width:48px;height:1px;background:var(--steel);}
+
+/* ── SECTION BASE ── */
+section{padding:100px 60px;position:relative;}
+.section-label{
+  font-size:11px;font-weight:600;
+  letter-spacing:2.5px;text-transform:uppercase;
+  color:var(--gold2);
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:16px;
+}
+.section-label::after{content:'';flex:1;max-width:48px;height:1px;background:var(--gold2);}
+h2.section-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(28px,4vw,46px);
+  font-weight:700;
+  color:var(--white);
+  margin-bottom:56px;
+  line-height:1.2;
+}
+
+/* ── ABOUT ── */
+#about{background:var(--ink2);}
+.about-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:60px;align-items:start;
+}
+.about-text p{
+  font-size:15px;line-height:1.9;
+  color:var(--steel);margin-bottom:20px;
+}
+.about-text strong{color:var(--cream);}
+.about-text .highlight{
+  color:var(--gold2);font-weight:500;
+}
+.skills-block{margin-top:36px;}
+.skills-block h4{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--steel);margin-bottom:16px;}
+.skill-tags{display:flex;flex-wrap:wrap;gap:10px;}
+.skill-tag{
+  border:1px solid rgba(201,149,26,0.25);
+  color:var(--cream);
+  padding:7px 16px;
+  border-radius:2px;
+  font-size:12px;font-weight:500;
+  letter-spacing:0.3px;
+  transition:all .2s;
+}
+.skill-tag:hover{border-color:var(--gold2);color:var(--gold2);}
+.about-stats{display:flex;flex-direction:column;gap:28px;}
+.stat-block{
+  border-left:2px solid var(--gold2);
+  padding:6px 0 6px 22px;
+}
+.stat-num{
+  font-family:'Playfair Display',serif;
+  font-size:42px;font-weight:900;
+  color:var(--gold2);line-height:1;
+}
+.stat-desc{font-size:13px;color:var(--steel);margin-top:4px;}
+
+/* ── PROJECTS ── */
+#projects{}
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:28px;}
+.project-card{
+  background:var(--ink2);
+  border:1px solid rgba(255,255,255,0.05);
+  border-radius:6px;
+  overflow:hidden;
+  transition:transform .25s,border-color .25s,box-shadow .25s;
+  position:relative;
+}
+.project-card:hover{
+  transform:translateY(-5px);
+  border-color:rgba(201,149,26,0.3);
+  box-shadow:0 20px 50px rgba(0,0,0,0.4);
+}
+.project-visual{
+  height:180px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:56px;
+  position:relative;
+  overflow:hidden;
+}
+.pv-hospital{background:linear-gradient(135deg,#0a2340 0%,#0f3366 50%,#1a1a2e 100%);}
+.pv-school{background:linear-gradient(135deg,#0d2a1a 0%,#0f4a2a 50%,#1a2a0a 100%);}
+.pv-waec{background:linear-gradient(135deg,#2a1a0a 0%,#4a2a0f 50%,#2a1a00 100%);}
+.pv-lines{
+  position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,transparent,transparent 28px,rgba(255,255,255,0.02) 28px,rgba(255,255,255,0.02) 29px);
+}
+.project-badge{
+  position:absolute;top:14px;right:14px;
+  background:rgba(11,15,26,0.8);
+  border:1px solid rgba(201,149,26,0.3);
+  padding:4px 10px;border-radius:2px;
+  font-size:10px;font-weight:600;
+  letter-spacing:1px;text-transform:uppercase;
+  color:var(--gold2);
+}
+.project-body{padding:24px;}
+.project-number{
+  font-family:'Playfair Display',serif;
+  font-size:11px;color:var(--gold2);
+  letter-spacing:2px;margin-bottom:8px;
+}
+.project-name{
+  font-family:'Playfair Display',serif;
+  font-size:22px;font-weight:700;
+  color:var(--white);margin-bottom:10px;
+}
+.project-desc{font-size:13px;line-height:1.7;color:var(--steel);margin-bottom:20px;}
+.project-tech{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;}
+.tech-tag{
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);
+  color:var(--steel);
+  padding:4px 10px;border-radius:2px;
+  font-size:11px;font-weight:500;
+}
+.project-links{display:flex;gap:12px;}
+.proj-link{
+  font-size:12px;font-weight:600;
+  color:var(--gold2);
+  text-decoration:none;
+  letter-spacing:0.5px;
+  transition:color .2s;
+  display:flex;align-items:center;gap:5px;
+}
+.proj-link:hover{color:var(--gold3);}
+.proj-link.disabled{color:var(--steel);pointer-events:none;}
+
+/* ── PROCESS ── */
+#process{background:var(--ink2);}
+.process-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;}
+.process-step{
+  padding:32px 28px;
+  border-right:1px solid rgba(255,255,255,0.05);
+  position:relative;
+}
+.process-step:last-child{border-right:none;}
+.process-step::before{
+  content:attr(data-num);
+  font-family:'Playfair Display',serif;
+  font-size:64px;font-weight:900;
+  color:rgba(201,149,26,0.06);
+  position:absolute;top:16px;right:20px;
+  line-height:1;
+}
+.step-icon{font-size:28px;margin-bottom:14px;}
+.step-title{font-size:15px;font-weight:600;color:var(--white);margin-bottom:8px;}
+.step-desc{font-size:13px;line-height:1.7;color:var(--steel);}
+
+/* ── CONTACT ── */
+#contact{}
+.contact-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:60px;align-items:start;
+}
+.contact-intro p{font-size:15px;line-height:1.9;color:var(--steel);margin-bottom:32px;}
+.contact-details{display:flex;flex-direction:column;gap:18px;}
+.contact-item{
+  display:flex;align-items:center;gap:16px;
+  text-decoration:none;
+  padding:16px 20px;
+  border:1px solid rgba(255,255,255,0.05);
+  border-radius:4px;
+  transition:all .2s;
+}
+.contact-item:hover{border-color:rgba(201,149,26,0.3);background:rgba(201,149,26,0.04);}
+.ci-icon{
+  width:40px;height:40px;
+  background:rgba(201,149,26,0.1);
+  border-radius:4px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+}
+.ci-label{font-size:10px;color:var(--steel);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px;}
+.ci-value{font-size:14px;font-weight:500;color:var(--cream);}
+
+/* Contact form */
+.contact-form{display:flex;flex-direction:column;gap:16px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.field label{display:block;font-size:11px;color:var(--steel);letter-spacing:1px;text-transform:uppercase;margin-bottom:7px;}
+.field input,.field textarea{
+  width:100%;
+  background:var(--ink2);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:4px;
+  padding:12px 16px;
+  color:var(--cream);
+  font-family:'DM Sans',sans-serif;
+  font-size:13px;
+  outline:none;
+  transition:border .2s;
+  resize:none;
+}
+.field input:focus,.field textarea:focus{border-color:var(--gold2);}
+.field::placeholder{color:var(--steel);}
+.btn-send{
+  background:var(--gold2);
+  color:var(--ink);
+  border:none;
+  padding:14px 32px;
+  border-radius:4px;
+  font-family:'DM Sans',sans-serif;
+  font-size:14px;font-weight:600;
+  cursor:pointer;
+  transition:all .2s;
+  align-self:flex-start;
+  letter-spacing:0.3px;
+}
+.btn-send:hover{background:var(--gold3);transform:translateY(-1px);}
+
+/* ── FOOTER ── */
+footer{
+  background:var(--ink);
+  border-top:1px solid rgba(255,255,255,0.05);
+  padding:32px 60px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:16px;
+}
+.footer-name{
+  font-family:'Playfair Display',serif;
+  font-size:16px;font-weight:700;color:var(--white);
+}
+.footer-copy{font-size:12px;color:var(--steel);}
+.footer-links{display:flex;gap:20px;}
+.footer-links a{font-size:12px;color:var(--steel);text-decoration:none;transition:color .2s;}
+.footer-links a:hover{color:var(--gold2);}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(24px);}
+  to{opacity:1;transform:translateY(0);}
+}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+/* ── MOBILE ── */
+@media(max-width:900px){
+  nav{padding:18px 24px;}
+  nav.scrolled{padding:12px 24px;}
+  .nav-links,.nav-cta{display:none;}
+  .mob-menu-btn{display:block;}
+  #hero{padding:100px 24px 60px;}
+  section{padding:70px 24px;}
+  .about-grid,.contact-grid{grid-template-columns:1fr;}
+  .form-row{grid-template-columns:1fr;}
+  .process-list{grid-template-columns:1fr 1fr;}
+  .process-step{border-right:none;border-bottom:1px solid rgba(255,255,255,0.05);}
+  .process-step:last-child{border-bottom:none;}
+  footer{padding:24px;flex-direction:column;align-items:center;text-align:center;}
+  .hero-scroll{display:none;}
+}
+@media(max-width:520px){
+  .process-list{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">JE<span>S</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="https://github.com/justiceetimbuk" target="_blank">GitHub</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Hire Me</a>
+  <button class="mob-menu-btn" onclick="openMobNav()">☰</button>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="mob-nav" id="mobNav">
+  <button class="mob-close" onclick="closeMobNav()">×</button>
+  <a href="#about" onclick="closeMobNav()">About</a>
+  <a href="#projects" onclick="closeMobNav()">Projects</a>
+  <a href="#process" onclick="closeMobNav()">Process</a>
+  <a href="#contact" onclick="closeMobNav()">Contact</a>
+  <a href="https://github.com/justiceetimbuk" target="_blank" onclick="closeMobNav()">GitHub</a>
+  <a href="#contact" class="nav-cta" onclick="closeMobNav()">Hire Me</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-line"></div>
+  <div class="hero-dots">
+    <script>for(let i=0;i<36;i++)document.write('<span></span>');</script>
+  </div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Web Developer · Nigeria</div>
+    <h1 class="hero-name">
+      Justice Etimbuk<br>
+      <em>Sunday</em>
+    </h1>
+    <p class="hero-title">Building practical web applications that solve real problems</p>
+    <p class="hero-desc">
+      I design and develop clean, functional web applications — from school management systems
+      to healthcare platforms and payment trackers. Every product I build is
+      <strong style="color:var(--cream);">deployed, working, and used by real people.</strong>
+    </p>
+    <div class="hero-actions">
+      <a href="#projects" class="btn-primary">View My Work →</a>
+      <a href="#contact" class="btn-secondary">Get In Touch</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    Scroll to explore
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label">About Me</div>
+  <h2 class="section-title">Developer. Problem solver.<br>Self-taught.</h2>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>
+        My name is <strong>Justice Etimbuk Sunday</strong>, a self-taught web developer
+        based in Nigeria. I build <span class="highlight">real, working web applications</span>
+        — not just mockups or concepts — that are deployed live and used by actual people.
+      </p>
+      <p>
+        I started from zero and taught myself to build full web applications including
+        authentication systems, data management, mobile-responsive design, and Firebase
+        cloud deployment. My work spans <strong>school management</strong>,
+        <strong>hospital administration</strong>, and <strong>payment tracking</strong>.
+      </p>
+      <p>
+        I am available for freelance projects, contract work, and junior developer
+        roles. I build fast, I learn faster, and I deliver.
+      </p>
+      <div class="skills-block">
+        <h4>Technologies</h4>
+        <div class="skill-tags">
+          <span class="skill-tag">HTML5</span>
+          <span class="skill-tag">CSS3</span>
+          <span class="skill-tag">JavaScript</span>
+          <span class="skill-tag">Firebase</span>
+          <span class="skill-tag">Firebase Auth</span>
+          <span class="skill-tag">Responsive Design</span>
+          <span class="skill-tag">Web App Development</span>
+          <span class="skill-tag">UI Design</span>
+        </div>
+      </div>
+    </div>
+    <div class="about-stats reveal">
+      <div class="stat-block">
+        <div class="stat-num">3</div>
+        <div class="stat-desc">Full web applications built and deployed</div>
+      </div>
+      <div class="stat-block">
+        <div class="stat-num">100%</div>
+        <div class="stat-desc">Self-taught — no formal CS degree</div>
+      </div>
+      <div class="stat-block">
+        <div class="stat-num">3</div>
+        <div class="stat-desc">Industries served: Education, Healthcare, Finance</div>
+      </div>
+      <div class="stat-block">
+        <div class="stat-num">∞</div>
+        <div class="stat-desc">Drive to keep building and improving</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label">Portfolio</div>
+  <h2 class="section-title">Applications I've built</h2>
+  <div class="projects-grid">
+
+    <!-- Project 1 -->
+    <div class="project-card reveal">
+      <div class="project-visual pv-hospital">
+        <div class="pv-lines"></div>
+        🏥
+        <span class="project-badge">Live</span>
+      </div>
+      <div class="project-body">
+        <div class="project-number">01</div>
+        <div class="project-name">MediCore HMS</div>
+        <p class="project-desc">
+          A full hospital management system with Firebase Authentication, staff management,
+          patient records, role-based access for doctors and admins, and a real-time dashboard.
+        </p>
+        <div class="project-tech">
+          <span class="tech-tag">HTML/CSS/JS</span>
+          <span class="tech-tag">Firebase Auth</span>
+          <span class="tech-tag">LocalStorage</span>
+          <span class="tech-tag">Responsive</span>
+        </div>
+        <div class="project-links">
+          <a href="https://medicore-hospital-12e6a.web.app" target="_blank" class="proj-link">🌐 View Live →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Project 2 -->
+    <div class="project-card reveal">
+      <div class="project-visual pv-school">
+        <div class="pv-lines"></div>
+        🎓
+        <span class="project-badge">Live</span>
+      </div>
+      <div class="project-body">
+        <div class="project-number">02</div>
+        <div class="project-name">EduTrack RCSA</div>
+        <p class="project-desc">
+          A school results and staff management platform for Redeemed Christian School &amp; Academy.
+          Features teacher management, student records, result generation, broadsheets,
+          and role-based login for teachers and admins.
+        </p>
+        <div class="project-tech">
+          <span class="tech-tag">HTML/CSS/JS</span>
+          <span class="tech-tag">Firebase Auth</span>
+          <span class="tech-tag">Firebase Hosting</span>
+          <span class="tech-tag">PWA</span>
+        </div>
+        <div class="project-links">
+          <a href="https://rcsa-school-results.web.app" target="_blank" class="proj-link">🌐 View Live →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Project 3 -->
+    <div class="project-card reveal">
+      <div class="project-visual pv-waec">
+        <div class="pv-lines"></div>
+        📋
+        <span class="project-badge">Live</span>
+      </div>
+      <div class="project-body">
+        <div class="project-number">03</div>
+        <div class="project-name">WAEC Payment Tracker</div>
+        <p class="project-desc">
+          A personal management tool for tracking WAEC student registrations and payments.
+          Records student details with photos, custom fee categories, per-student payment
+          status toggling, and a full payment report with revenue tracking.
+        </p>
+        <div class="project-tech">
+          <span class="tech-tag">HTML/CSS/JS</span>
+          <span class="tech-tag">Firebase Hosting</span>
+          <span class="tech-tag">LocalStorage</span>
+          <span class="tech-tag">Responsive</span>
+        </div>
+        <div class="project-links">
+          <a href="https://waec-tracker-2026.web.app" target="_blank" class="proj-link">🌐 View Live →</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="section-label">How I Work</div>
+  <h2 class="section-title">My development process</h2>
+  <div class="process-list reveal">
+    <div class="process-step" data-num="1">
+      <div class="step-icon">🎯</div>
+      <div class="step-title">Understand the Problem</div>
+      <p class="step-desc">I start by listening carefully to understand exactly what you need — who uses it, what it must do, and what would make it excellent.</p>
+    </div>
+    <div class="process-step" data-num="2">
+      <div class="step-icon">✏️</div>
+      <div class="step-title">Plan & Design</div>
+      <p class="step-desc">I map out the features, user flow, and visual structure before writing a single line of code. This saves time and avoids rework.</p>
+    </div>
+    <div class="process-step" data-num="3">
+      <div class="step-icon">⚡</div>
+      <div class="step-title">Build & Iterate</div>
+      <p class="step-desc">I build fast, share progress early, and iterate based on feedback until the application feels right and works perfectly.</p>
+    </div>
+    <div class="process-step" data-num="4">
+      <div class="step-icon">🚀</div>
+      <div class="step-title">Deploy & Support</div>
+      <p class="step-desc">I deploy to Firebase Hosting so your app is live, fast, and accessible anywhere. I remain available for updates and improvements.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label">Contact</div>
+  <h2 class="section-title">Let's build something<br>together</h2>
+  <div class="contact-grid">
+    <div class="contact-intro reveal">
+      <p>
+        Whether you need a custom web application, an internal business tool,
+        a school management system, or any other web-based solution — I'd love to hear about it.
+        Reach out and let's talk.
+      </p>
+      <div class="contact-details">
+        <a href="mailto:sundayetimbuk386@gmail.com" class="contact-item">
+          <div class="ci-icon">✉️</div>
+          <div>
+            <div class="ci-label">Email</div>
+            <div class="ci-value">sundayetimbuk386@gmail.com</div>
+          </div>
+        </a>
+        <a href="https://wa.me/2349079381608" target="_blank" class="contact-item">
+          <div class="ci-icon">📱</div>
+          <div>
+            <div class="ci-label">WhatsApp / Phone</div>
+            <div class="ci-value">09079381608</div>
+          </div>
+        </a>
+        <a href="https://wa.me/2347070710406" target="_blank" class="contact-item">
+          <div class="ci-icon">📱</div>
+          <div>
+            <div class="ci-label">WhatsApp / Phone 2</div>
+            <div class="ci-value">07070710406</div>
+          </div>
+        </a>
+        <div class="contact-item" style="cursor:default;">
+          <div class="ci-icon">📍</div>
+          <div>
+            <div class="ci-label">Location</div>
+            <div class="ci-value">Nigeria · Available Remote</div>
+          </div>
+        </div>
+        <a href="https://github.com/justiceetimbuk" target="_blank" class="contact-item">
+          <div class="ci-icon">🐙</div>
+          <div>
+            <div class="ci-label">GitHub</div>
+            <div class="ci-value">github.com/justiceetimbuk</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <form class="contact-form reveal" onsubmit="handleFormSubmit(event)">
+      <div class="form-row">
+        <div class="field">
+          <label>Your Name</label>
+          <input type="text" id="cName" placeholder="Full name" required>
+        </div>
+        <div class="field">
+          <label>Email or Phone</label>
+          <input type="text" id="cEmail" placeholder="How to reach you" required>
+        </div>
+      </div>
+      <div class="field">
+        <label>Subject</label>
+        <input type="text" id="cSubject" placeholder="What do you need?" required>
+      </div>
+      <div class="field">
+        <label>Message</label>
+        <textarea id="cMessage" rows="5" placeholder="Describe your project or question…" required></textarea>
+      </div>
+      <button type="submit" class="btn-send">Send Message →</button>
+      <p id="formMsg" style="font-size:13px;margin-top:8px;display:none;"></p>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-name">Justice Etimbuk Sunday</div>
+    <div class="footer-copy" style="margin-top:4px;">Web Developer · Nigeria</div>
+  </div>
+  <div class="footer-links">
+    <a href="#about">About</a>
+    <a href="#projects">Projects</a>
+    <a href="#contact">Contact</a>
+    <a href="https://github.com/justiceetimbuk" target="_blank">GitHub</a>
+  </div>
+  <div class="footer-copy">© 2025 Justice Etimbuk Sunday</div>
+</footer>
+
+<script>
+// ── CURSOR ──
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  cursor.style.left=mx+'px'; cursor.style.top=my+'px';
+});
+function animateRing(){
+  rx+=(mx-rx)*0.12; ry+=(my-ry)*0.12;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+document.querySelectorAll('a,button,.contact-item,.skill-tag,.pay-badge').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.width='52px';ring.style.height='52px';ring.style.opacity='0.8';});
+  el.addEventListener('mouseleave',()=>{ring.style.width='36px';ring.style.height='36px';ring.style.opacity='0.5';});
+});
+
+// ── NAV SCROLL ──
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>60);
+});
+
+// ── MOBILE NAV ──
+function openMobNav(){ document.getElementById('mobNav').classList.add('open'); }
+function closeMobNav(){ document.getElementById('mobNav').classList.remove('open'); }
+
+// ── SCROLL REVEAL ──
+// Use IntersectionObserver with file:// fallback
+function revealAll(){ document.querySelectorAll('.reveal').forEach(el=>el.classList.add('visible')); }
+if('IntersectionObserver' in window && location.protocol !== 'file:'){
+  const observer = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+  },{threshold:0.08});
+  document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+  // Fallback: reveal all after 1.5s in case observer fires late
+  setTimeout(revealAll, 1500);
+} else {
+  // file:// protocol or no support — reveal everything immediately
+  revealAll();
+}
+
+// ── FORM ──
+function handleFormSubmit(e){
+  e.preventDefault();
+  const name    = document.getElementById('cName').value;
+  const email   = document.getElementById('cEmail').value;
+  const subject = document.getElementById('cSubject').value;
+  const message = document.getElementById('cMessage').value;
+  const mailto  = `mailto:sundayetimbuk386@gmail.com?subject=${encodeURIComponent(subject + ' — from ' + name)}&body=${encodeURIComponent('From: ' + name + '\nContact: ' + email + '\n\n' + message)}`;
+  window.location.href = mailto;
+  const msg = document.getElementById('formMsg');
+  msg.style.display='block';
+  msg.style.color='#27ae60';
+  msg.textContent='Opening your email client… Thank you for reaching out!';
+}
+
+// ── SMOOTH ACTIVE NAV ──
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll',()=>{
+  let current='';
+  sections.forEach(sec=>{
+    if(window.scrollY >= sec.offsetTop - 120) current = sec.id;
+  });
+  navLinks.forEach(a=>{
+    a.style.color = a.getAttribute('href')==='#'+current ? 'var(--cream)' : '';
+  });
+});
+
+// ── COUNTER ANIMATION ──
+function animateCounters(){
+  document.querySelectorAll('.stat-num').forEach(el=>{
+    const target = el.textContent.trim();
+    if(target === '∞' || target === '100%') return;
+    let start=0;
+    const end=parseInt(target);
+    if(isNaN(end)) return;
+    const step=Math.ceil(end/30);
+    const timer=setInterval(()=>{
+      start+=step;
+      if(start>=end){el.textContent=target;clearInterval(timer);}
+      else el.textContent=start;
+    },40);
+  });
+}
+const aboutStatsEl=document.querySelector('.about-stats');
+if(aboutStatsEl){
+  const aboutObserver=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){animateCounters();aboutObserver.disconnect();}});
+  },{threshold:0.1});
+  aboutObserver.observe(aboutStatsEl);
+}
+
+// ── AUTO YEAR ──
+document.querySelectorAll('.footer-copy').forEach(el=>{
+  if(el.textContent.includes('©')){
+    el.textContent=el.textContent.replace('2025',new Date().getFullYear());
+  }
+});
+</script>
+</body>
+</html>
